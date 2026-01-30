@@ -57,12 +57,18 @@
     <select id="source">
       <option value="google">Google Translate (Free)</option>
       <option value="openai">OpenAI (ChatGPT)</option>
+      <option value="gemini">Google Gemini</option>
     </select>
   </div>
 
   <div class="form-group hidden" id="openai-group">
     <label for="openaiKey">OpenAI API Key</label>
     <input type="text" id="openaiKey" placeholder="sk-...">
+  </div>
+
+  <div class="form-group hidden" id="gemini-group">
+    <label for="geminiKey">Gemini API Key</label>
+    <input type="text" id="geminiKey" placeholder="AIza...">
   </div>
 
   <button id="save">Save Settings</button>

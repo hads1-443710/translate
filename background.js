@@ -9,7 +9,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 async function handleTranslate(text, sendResponse) {
   try {
-    const settings = await chrome.storage.sync.get(['source', 'openaiKey']);
+    const settings = await chrome.storage.sync.get(['source', 'openaiKey', 'geminiKey']);
     const source = settings.source || 'google';
 
     let translation;
@@ -22,6 +22,12 @@ async function handleTranslate(text, sendResponse) {
         return;
       }
       translation = await translateWithOpenAI(text, settings.openaiKey);
+    } else if (source === 'gemini') {
+       if (!settings.geminiKey) {
+        sendResponse({ success: false, error: 'Gemini API Key is missing. Please set it in options.' });
+        return;
+      }
+      translation = await translateWithGemini(text, settings.geminiKey);
     } else {
       sendResponse({ success: false, error: 'Unknown translation source.' });
       return;
@@ -109,5 +115,36 @@ async function translateWithOpenAI(text, apiKey) {
      return data.choices[0].message.content.trim();
   } else {
      throw new Error('No translation returned from OpenAI.');
+  }
+}
+
+async function translateWithGemini(text, apiKey) {
+  // Using Gemini 1.5 Flash model
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [{
+          text: `Translate the following English text to Vietnamese. Only provide the translation, no extra text.\n\n${text}`
+        }]
+      }]
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error?.message || 'Gemini API request failed.');
+  }
+
+  if (data.candidates && data.candidates.length > 0 && data.candidates[0].content && data.candidates[0].content.parts.length > 0) {
+    return data.candidates[0].content.parts[0].text.trim();
+  } else {
+    throw new Error('No translation returned from Gemini.');
   }
 }
