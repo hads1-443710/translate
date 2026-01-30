@@ -53,8 +53,13 @@ style.textContent = `
     margin-bottom: 8px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     border-bottom: 1px solid #eee;
     padding-bottom: 5px;
+  }
+  .qt-header-right {
+    display: flex;
+    align-items: center;
   }
   .qt-content {
     line-height: 1.5;
@@ -71,9 +76,32 @@ style.textContent = `
   .qt-close {
     cursor: pointer;
     color: #888;
+    margin-left: 10px;
+    font-size: 16px;
   }
   .qt-close:hover {
     color: #333;
+  }
+  .qt-tts-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    color: #4285f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qt-tts-btn:hover {
+    color: #357ae8;
+  }
+  .qt-ipa {
+    color: #666;
+    font-family: 'Lucida Sans Unicode', 'Arial Unicode MS', sans-serif;
+    font-size: 13px;
+    margin-bottom: 4px;
+    display: block;
   }
 `;
 shadowRoot.appendChild(style);
@@ -92,7 +120,10 @@ popup.className = 'qt-popup';
 popup.innerHTML = `
   <div class="qt-header">
     <span>Vietnamese</span>
-    <span class="qt-close">×</span>
+    <div class="qt-header-right">
+       <button class="qt-tts-btn" title="Listen">🔊</button>
+       <span class="qt-close">×</span>
+    </div>
   </div>
   <div class="qt-content"></div>
 `;
@@ -100,16 +131,27 @@ wrapper.appendChild(popup);
 
 const resultDiv = popup.querySelector('.qt-content');
 const closeBtn = popup.querySelector('.qt-close');
+const ttsBtn = popup.querySelector('.qt-tts-btn');
 
 closeBtn.addEventListener('click', (e) => {
-  e.stopPropagation(); // Prevent bubbling issues
+  e.stopPropagation();
   hideUI();
+});
+
+ttsBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (selectedText) {
+    const utterance = new SpeechSynthesisUtterance(selectedText);
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  }
 });
 
 function hideUI() {
   container.style.display = 'none';
   translateBtn.style.display = 'block';
   popup.style.display = 'none';
+  window.speechSynthesis.cancel(); // Stop speaking if closed
 }
 
 // Handle selection
@@ -146,17 +188,6 @@ document.addEventListener('mouseup', (e) => {
 
 document.addEventListener('mousedown', (e) => {
   if (e.target !== container) {
-    // If we are clicking outside, hide, unless we are about to select text.
-    // We'll let mouseup handle showing it again if text is selected.
-    // But we need to hide it if we just clicked somewhere else to clear selection.
-
-    // Check if selection is empty, if so hide immediately?
-    // No, because mousedown happens before selection is cleared usually.
-
-    // We'll rely on the fact that if user clicks away, selection is cleared.
-    // But we should check if they clicked on the button.
-    // Since the button is in shadow DOM, e.target will be the container if clicked.
-
     hideUI();
   }
 });
@@ -178,7 +209,12 @@ translateBtn.addEventListener('click', (e) => {
     }
 
     if (response && response.success) {
-      resultDiv.innerText = response.data;
+      let html = '';
+      if (response.ipa) {
+        html += `<span class="qt-ipa">${response.ipa}</span>`;
+      }
+      html += `<span>${response.data}</span>`;
+      resultDiv.innerHTML = html;
     } else {
       resultDiv.innerHTML = `<span class="qt-error">${response ? response.error : 'Unknown error'}</span>`;
     }

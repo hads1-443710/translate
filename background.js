@@ -12,23 +12,55 @@ async function handleTranslate(text, sendResponse) {
     const settings = await chrome.storage.sync.get(['source', 'openaiKey']);
     const source = settings.source || 'google';
 
+    let translation;
+
     if (source === 'google') {
-      const translation = await translateWithGoogle(text);
-      sendResponse({ success: true, data: translation });
+      translation = await translateWithGoogle(text);
     } else if (source === 'openai') {
       if (!settings.openaiKey) {
         sendResponse({ success: false, error: 'OpenAI API Key is missing. Please set it in options.' });
         return;
       }
-      const translation = await translateWithOpenAI(text, settings.openaiKey);
-      sendResponse({ success: true, data: translation });
+      translation = await translateWithOpenAI(text, settings.openaiKey);
     } else {
       sendResponse({ success: false, error: 'Unknown translation source.' });
+      return;
     }
+
+    // Check for single word to fetch IPA
+    let ipa = null;
+    const trimmedText = text.trim();
+    if (trimmedText.split(/\s+/).length === 1 && /^[a-zA-Z]+$/.test(trimmedText)) {
+        ipa = await getIPA(trimmedText);
+    }
+
+    sendResponse({ success: true, data: translation, ipa: ipa });
+
   } catch (error) {
     console.error('Translation error:', error);
     sendResponse({ success: false, error: error.message });
   }
+}
+
+async function getIPA(word) {
+  try {
+    const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data && data[0]) {
+        // Prefer phonetic property if it exists directly
+        if (data[0].phonetic) return data[0].phonetic;
+
+        // Otherwise look in phonetics array
+        if (data[0].phonetics) {
+             const phonetic = data[0].phonetics.find(p => p.text);
+             return phonetic ? phonetic.text : null;
+        }
+    }
+  } catch (e) {
+    console.warn('IPA fetch failed', e);
+  }
+  return null;
 }
 
 async function translateWithGoogle(text) {
