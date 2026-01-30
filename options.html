@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quick Translator Options</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4285f4;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #357ae8;
+    }
+    #status {
+      margin-top: 10px;
+      color: green;
+      display: none;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quick Translator Settings</h1>
+
+  <div class="form-group">
+    <label for="source">Translation Source</label>
+    <select id="source">
+      <option value="google">Google Translate (Free)</option>
+      <option value="openai">OpenAI (ChatGPT)</option>
+    </select>
+  </div>
+
+  <div class="form-group hidden" id="openai-group">
+    <label for="openaiKey">OpenAI API Key</label>
+    <input type="text" id="openaiKey" placeholder="sk-...">
+  </div>
+
+  <button id="save">Save Settings</button>
+  <div id="status">Settings saved.</div>
+
+  <script src="options.js"></script>
+</body>
+</html>
