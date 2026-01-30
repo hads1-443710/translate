@@ -57,3 +57,7 @@ document.getElementById('save').addEventListener('click', saveOptions);
 document.getElementById('source').addEventListener('change', (e) => {
   toggleKeyInputs(e.target.value);
 });
+
+document.getElementById('open-pdf').addEventListener('click', () => {
+  chrome.tabs.create({ url: 'pdf_viewer.html' });
+});

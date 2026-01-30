@@ -1,5 +1,19 @@
 // background.js
 
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    id: "open-pdf-viewer",
+    title: "Open PDF Translator",
+    contexts: ["action"]
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === "open-pdf-viewer") {
+    chrome.tabs.create({ url: 'pdf_viewer.html' });
+  }
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'translate') {
     handleTranslate(request.text, sendResponse);
